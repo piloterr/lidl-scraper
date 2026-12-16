@@ -15,8 +15,8 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Lidl Product API](#lidl-product-api) | `/v2/lidl/product` | 1 | Lidl Product API |
-| [Lidl Search API](#lidl-search-api) | `/v2/lidl/search` | 1 | Lidl Search API |
+| [Lidl Product API](#lidl-product-api) | `/v2/lidl/product` | 100 | Lidl Product API |
+| [Lidl Search API](#lidl-search-api) | `/v2/lidl/search` | 100 | Lidl Search API |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Lidl Product API: fetch full product page data from a Lidl URL or ERP id. Returns pricing, images, description, availability and category via Nuxt SSR parsing.
 
-`GET | POST https://api.piloterr.com/v2/lidl/product` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/lidl/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -186,7 +186,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Lidl Search API: search product listings by keyword or URL across Lidl online shops in 27 countries. Parses Nuxt SSR payload from HTML; returns prices, ratings, brand and pagination.
 
-`GET | POST https://api.piloterr.com/v2/lidl/search` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/lidl/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -369,7 +369,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/lidl/product` **1**, `/v2/lidl/search` **1**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/lidl/product` **100**, `/v2/lidl/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the Lidl API return?
 
