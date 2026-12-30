@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node product.mjs
 
 const params = new URLSearchParams({
-  "query": "100397447",
+  "query": "https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lidl/product?${params}`, {

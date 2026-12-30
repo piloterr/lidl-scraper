@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Lidl Scraper API by Piloterr – scrape Lidl data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lidl-scraper"><img src="images/banner.png" alt="Lidl Scraper API by Piloterr – scrape Lidl data as JSON" width="100%"></a>
 </p>
 
 # Lidl Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Lidl Scraper API** lets you extract public data from Lidl as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Lidl Product API** — Lidl Product API: fetch full product page data from a Lidl URL or ERP id.
-- **Lidl Search API** — Lidl Search API: search product listings by keyword or URL across Lidl online shops in 27 countries.
+- **Lidl Product API** — Read one Lidl online shop product by URL or product number: price, former price, stock, brand, rating, category and images.
+- **Lidl Search API** — Search a Lidl online shop by keyword or search URL and get products with price, old price, brand and rating, to compare offers by country.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Lidl Product API](#lidl-product-api) | `/v2/lidl/product` | 100 | Lidl Product API |
-| [Lidl Search API](#lidl-search-api) | `/v2/lidl/search` | 100 | Lidl Search API |
+| [Lidl Product API](#lidl-product-api) | `/v2/lidl/product` | 100 | Read one Lidl online shop product by URL or product number |
+| [Lidl Search API](#lidl-search-api) | `/v2/lidl/search` | 100 | Search a Lidl online shop by keyword or search URL and get products with price, old price, brand and rating, to compare offers by country. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Lidl Product API
 
-Lidl Product API: fetch full product page data from a Lidl URL or ERP id. Returns pricing, images, description, availability and category via Nuxt SSR parsing.
+Read one Lidl online shop product by URL or product number: price, former price, stock, brand, rating, category and images.
 
 `GET | POST https://api.piloterr.com/v2/lidl/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,9 +55,9 @@ Lidl Product API: fetch full product page data from a Lidl URL or ERP id. Return
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Lidl product URL or ERP id. |
-| `region` | string | — | Target country when `query` is an ERP id only (default: `fr`). Ignored for full product URLs. |
-| `return_page_source` | boolean | — | When `true`, return the raw HTML page source as `{"result": "..."}` instead of structured JSON. Defaults to `false`. |
+| `query` | string | ✅ | A Lidl product URL, with /p/ in its path, or a product number of at least 6 digits, with or without a leading p. |
+| `region` | string | — | Shop to use when query is a product number: fr, de, es, it, pl, nl, be, fr-be, nl-be, cs (or cz), sk, hu, ro, bg, hr, si, rs, lt, lv, ee, ie, gb (or uk), ch, at, dk, se, fi, pt or lu. Default fr, also used for an unknown… |
+| `return_page_source` | boolean | — | When true, the answer holds the HTML of the product page in result instead of the parsed fields. Default false. |
 
 ### Python example
 
@@ -70,7 +70,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lidl/product",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "100397447",
+        "query": "https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001",
     },
     timeout=120,
 )
@@ -85,27 +85,27 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 ```typescript
 type LidlProduct = {
   url?: string;
-  brand?: string;
   price?: number;
   title?: string;
   images?: string[];
   locale?: string;
-  rating?: number;
   category?: string;
   currency?: string;
   in_stock?: boolean;
   image_url?: string;
   old_price?: number;
   product_id?: string;
-  description?: string;
+  description?: unknown;
   availability?: string;
-  review_count?: number;
   availability_text?: string;
   discount_percentage?: number;
+  brand?: string;
+  rating?: number;
+  review_count?: number;
 };
 
 const params = new URLSearchParams({
-  "query": "100397447",
+  "query": "https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lidl/product?${params}`, {
@@ -126,7 +126,7 @@ POST https://api.piloterr.com/v2/lidl/product
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "100397447"}
+{"query": "https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001"}
 ```
 </details>
 
@@ -136,26 +136,23 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.lidl.fr/p/parkside-perceuse-a-percussion-psbm-750-b3-10-nm-750-w/p100397447",
-  "brand": "PARKSIDE®",
-  "price": 17.99,
-  "title": "PARKSIDE® Perceuse à percussion PSBM 750 B3, 10 Nm, 750 W",
+  "url": "https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001",
+  "price": 4.99,
+  "title": "CATERPILLAR Lot de 3 paires de chaussettes homme (Noir, 39-42)",
   "images": [
-    "https://www.lidl.fr/assets/gcp8943e01124db4b4b8be1424510edcc10.jpg"
+    "https://www.lidl.fr/assets/f2781ccbbcd3c8938fa7447c7801239f.jpeg",
+    "https://www.lidl.fr/assets/b363091d5f366d9e0ab0d01769e0e0bd.jpeg"
   ],
   "locale": "fr-fr",
-  "rating": 4.2,
-  "category": "Assortiment/Bricoler/Atelier/.../Perceuses à percussion",
+  "category": "Assortiment/Mode/Vêtements de travail/Gants & chaussettes",
   "currency": "EUR",
   "in_stock": true,
-  "image_url": "https://www.lidl.fr/assets/gcp8943e01124db4b4b8be1424510edcc10.jpg",
-  "old_price": 31.99,
-  "product_id": "100397447",
-  "description": "<h3>PARKSIDE® Perceuse à percussion PSBM 750 B3, 10 Nm, 750 W</h3>",
+  "image_url": "https://www.lidl.fr/assets/f2781ccbbcd3c8938fa7447c7801239f.jpeg",
+  "old_price": 16,
+  "product_id": "100336203001",
+  "description": null,
   "availability": "in_stock",
-  "review_count": 145,
-  "availability_text": "Disponible à la livraison",
-  "discount_percentage": 43
+  "availability_text": "Disponible à la livraison"
 }
 ```
 
@@ -163,28 +160,28 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `brand` | string |  |
-| `price` | number |  |
-| `title` | string |  |
-| `images` | string[] |  |
-| `locale` | string |  |
-| `rating` | number |  |
-| `category` | string |  |
-| `currency` | string |  |
-| `in_stock` | boolean |  |
-| `image_url` | string |  |
-| `old_price` | number |  |
-| `product_id` | string |  |
-| `description` | string |  |
-| `availability` | string |  |
-| `review_count` | integer |  |
-| `availability_text` | string |  |
-| `discount_percentage` | integer |  |
+| `url` | string | URL of the product page. |
+| `price` | number | Current price, or null when the page shows none. |
+| `title` | string | Product title. |
+| `images` | string[] | Image URLs, or null. |
+| `locale` | string | Locale of the shop. |
+| `category` | string | Category path in the shop. |
+| `currency` | string | ISO currency code. |
+| `in_stock` | boolean | Whether the product can be ordered online. |
+| `image_url` | string | Main image. |
+| `old_price` | integer | Former price, when the page shows one. |
+| `product_id` | string | Lidl product number. |
+| `description` | null | Description of the page, usually HTML, or null. |
+| `availability` | string | in_stock or out_of_stock. |
+| `availability_text` | string | Availability label shown by the shop. |
+| `discount_percentage` | number | Discount in percent, when the page states it. |
+| `brand` | string | Brand name, when given. |
+| `rating` | number | Average customer rating, when given. |
+| `review_count` | number | Number of ratings, when given. |
 
 ## Lidl Search API
 
-Lidl Search API: search product listings by keyword or URL across Lidl online shops in 27 countries. Parses Nuxt SSR payload from HTML; returns prices, ratings, brand and pagination.
+Search a Lidl online shop by keyword or search URL and get products with price, old price, brand and rating, to compare offers by country.
 
 `GET | POST https://api.piloterr.com/v2/lidl/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -192,10 +189,10 @@ Lidl Search API: search product listings by keyword or URL across Lidl online sh
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Search keyword or full Lidl search URL. |
-| `region` | string | — | Target country when `query` is a keyword (default: `fr`). |
-| `page` | number | — | 1-based page number (default: 1). Lidl paginates by offset (`48` items per page). |
-| `return_page_source` | boolean | — | When `true`, return the raw HTML page source as `{"result": "..."}` instead of structured JSON. Defaults to `false`. |
+| `query` | string | ✅ | A keyword, or the URL of a Lidl search page (path `/q/search`). |
+| `region` | string | — | Country of the shop when `query` is a keyword, `fr` by default: fr, de, es, it, pl, nl, be, cz, sk, hu, ro, bg, hr, si, rs, lt, lv, ee, ie, gb, ch, at, dk, se, fi, pt, lu. Ignored with a URL. |
+| `page` | number | — | Page number starting at 1, up to 48 products per page. |
+| `return_page_source` | boolean | — | When true, the answer is the raw HTML of the search page in a `result` field. |
 
 ### Python example
 
@@ -227,14 +224,13 @@ type LidlSearch = {
     brand?: string;
     price?: number;
     title?: string;
+    images?: string[];
     locale?: string;
     rating?: number;
     currency?: string;
     image_url?: string;
-    old_price?: number;
     product_id?: string;
     review_count?: number;
-    discount_percentage?: number;
   }[];
   pagination?: {
     next?: string;
@@ -279,18 +275,36 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.lidl.fr/p/parkside-set-perceuse-a-percussion-psbm-750-c3/p100400894",
+      "url": "https://www.lidl.fr/p/parkside-set-perceuse-visseuse-sans-fil-20-v-pabs-20-li-i9-avec-batterie-avec-chargeur/p100409263",
       "brand": "PARKSIDE®",
-      "price": 20,
-      "title": "PARKSIDE® Set perceuse à percussion PSBM 750 C3",
+      "price": 48.99,
+      "title": "PARKSIDE® Set perceuse-visseuse sans fil 20 V »PABS 20-Li I9« avec batterie – avec chargeur.",
+      "images": [
+        "https://www.lidl.fr/assets/gcp25fbadef6ac1415793aa0fcc0ed9c9e5.png",
+        "https://www.lidl.fr/assets/gcpe69e14a4650a4994957762beb847bab6.png"
+      ],
       "locale": "fr-fr",
-      "rating": 4,
+      "rating": 4.8,
       "currency": "EUR",
-      "image_url": "https://www.lidl.fr/assets/gcp941ea783e919400f859ed3e1193f144f.jpg",
-      "old_price": 51.99,
-      "product_id": "100400894",
-      "review_count": 26,
-      "discount_percentage": 61
+      "image_url": "https://www.lidl.fr/assets/gcp25fbadef6ac1415793aa0fcc0ed9c9e5.png",
+      "product_id": "100409263",
+      "review_count": 54
+    },
+    {
+      "url": "https://www.lidl.fr/p/parkside-perceuse-a-percussion-psbm-750-b3/p100397447",
+      "brand": "PARKSIDE®",
+      "price": 29.99,
+      "title": "PARKSIDE® Perceuse à percussion, PSBM 750 B3",
+      "images": [
+        "https://www.lidl.fr/assets/gcpc5afec9935fe42bc8e9c60fcb490f37c.jpg",
+        "https://www.lidl.fr/assets/gcpfe2a2198a31945f3a68215cb38441284.jpg"
+      ],
+      "locale": "fr-fr",
+      "rating": 4.3,
+      "currency": "EUR",
+      "image_url": "https://www.lidl.fr/assets/gcpc5afec9935fe42bc8e9c60fcb490f37c.jpg",
+      "product_id": "100397447",
+      "review_count": 292
     }
   ],
   "pagination": {
@@ -298,7 +312,7 @@ Example response from the API reference, abridged — real values depend on the 
     "page": 1,
     "per_page": 48,
     "total_pages": 4,
-    "total_results": 147
+    "total_results": 156
   }
 }
 ```
@@ -307,20 +321,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Products: product_id, title, url, image_url, images, price, old_price, discount_percentage, currency, locale, brand, rating, review_count. |
 | `results[].url` | string |  |
 | `results[].brand` | string |  |
-| `results[].price` | integer |  |
+| `results[].price` | number |  |
 | `results[].title` | string |  |
+| `results[].images` | string[] |  |
 | `results[].locale` | string |  |
-| `results[].rating` | integer |  |
+| `results[].rating` | number |  |
 | `results[].currency` | string |  |
 | `results[].image_url` | string |  |
-| `results[].old_price` | number |  |
 | `results[].product_id` | string |  |
 | `results[].review_count` | integer |  |
-| `results[].discount_percentage` | integer |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results, total_pages, next. |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -354,7 +367,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Lidl plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Lidl plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -370,11 +383,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/lidl/product` **100**, `/v2/lidl/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/lidl/product` **100**, `/v2/lidl/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper) for plans.
 
 ### What data does the Lidl API return?
 
-Each endpoint returns structured JSON: **Lidl Product** — `url`, `brand`, `price`, `title`, `images`, `locale`; **Lidl Search** — `results[]`, `results[].url`, `results[].brand`, `results[].price`, `results[].title`, `results[].locale`.
+Each endpoint returns structured JSON: **Lidl Product** — `url`, `price`, `title`, `images`, `locale`, `category`; **Lidl Search** — `results[]`, `results[].url`, `results[].brand`, `results[].price`, `results[].title`, `results[].images`.
 
 ### How do I paginate Lidl results?
 
@@ -421,20 +434,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lidl-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lidl-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lidl-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Lidl is a trademark of its respective owner. This repository is not affiliated with or endorsed by Lidl. Examples are released under the MIT license.</sub>

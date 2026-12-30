@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("100397447");
+    "query=" + Uri.EscapeDataString("https://www.lidl.fr/p/caterpillar-lot-de-3-paires-de-chaussettes-homme/p100336203001");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/lidl/product?" + query);
 var body = await response.Content.ReadAsStringAsync();
